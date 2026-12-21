@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-paper font-sans text-ink antialiased; }
+textarea, input, button { font-family: inherit; }
+
+.hero-pattern {
+  background-color: #0b4233;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(212, 166, 74, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(114, 191, 159, 0.15), transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 22px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 22px);
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: 2px solid #000 !important; }
+  .no-print { display: none !important; }
+}
