@@ -4,15 +4,10 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import fs from 'node:fs';
-import { ensureSeed, ROOT } from './db.js';
+import { initDb, ensureSeed, ROOT } from './db.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
 import judgeRoutes from './routes/judge.js';
-
-const seeded = ensureSeed();
-if (seeded) {
-  console.log('[setup] Created default admin account  ADMIN / PASSWORD  - you must change it at first login.');
-}
 
 const app = express();
 app.disable('x-powered-by');
@@ -78,4 +73,19 @@ app.use((err, req, res, next) => {
 });
 
 const port = Number(process.env.PORT || 3000);
-app.listen(port, () => console.log(`Essay competition server running on http://localhost:${port}`));
+
+async function startServer() {
+  try {
+    await initDb();
+    const seeded = await ensureSeed();
+    if (seeded) {
+      console.log('[setup] Created default admin account  ADMIN / PASSWORD  - you must change it at first login.');
+    }
+    app.listen(port, () => console.log(`Essay competition server running on http://localhost:${port}`));
+  } catch (err) {
+    console.error('[startup error] Failed to initialize database:', err);
+    process.exit(1);
+  }
+}
+
+startServer();

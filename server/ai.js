@@ -6,7 +6,7 @@
 //  The result is ONLY a flag for admin review. Nothing is ever rejected
 //  automatically because of it.
 // =====================================================================
-import { db } from './db.js';
+import { pool } from './db.js';
 
 const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
 const mean = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
@@ -164,7 +164,6 @@ async function callDetectorApi(text) {
   });
   if (!res.ok) throw new Error(`Detector API HTTP ${res.status}`);
   const j = await res.json();
-  // Expected response: { "score": 0-100, "explanation": "..." }  (0-1 is also accepted)
   let score = Number(j.score);
   if (score <= 1 && score >= 0 && !Number.isInteger(score)) score *= 100;
   return { score, reasons: j.explanation || j.reasons || '', source: 'detector-api' };
@@ -179,7 +178,7 @@ async function callAnthropic(text) {
       'anthropic-version': '2023-06-01',
     },
     body: JSON.stringify({
-      model: process.env.AI_MODEL || 'claude-sonnet-5-5',
+      model: process.env.AI_MODEL || 'claude-sonnet-4-5',
       max_tokens: 300,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: `<essay>\n${text.slice(0, 12000)}\n</essay>` }],
@@ -209,9 +208,11 @@ async function externalCheck(text) {
 export async function deepCheck(submissionId) {
   if (!externalCheckConfigured()) return;
   try {
-    const row = db
-      .prepare('SELECT essay, ai_risk_score, ai_explanation FROM submissions WHERE id = ?')
-      .get(submissionId);
+    const { rows } = await pool.query(
+      'SELECT essay, ai_risk_score, ai_explanation FROM submissions WHERE id = $1',
+      [submissionId]
+    );
+    const row = rows[0];
     if (!row) return;
     const h = heuristicCheck(row.essay);
     const ext = await externalCheck(row.essay);
@@ -221,9 +222,12 @@ export async function deepCheck(submissionId) {
     const explanation =
       `${ext.source === 'llm' ? 'AI model' : 'Detector'} says ${extScore}%: ${ext.reasons || 'no details'} ` +
       `| Style heuristics say ${h.score}%. ${h.explanation}`;
-    db.prepare(
-      'UPDATE submissions SET ai_risk_score = ?, ai_verdict = ?, ai_explanation = ?, ai_source = ? WHERE id = ?'
-    ).run(score, verdictFor(score), explanation.slice(0, 1500), `heuristic+${ext.source}`, submissionId);
+    await pool.query(
+      `UPDATE submissions
+       SET ai_risk_score = $1, ai_verdict = $2, ai_explanation = $3, ai_source = $4
+       WHERE id = $5`,
+      [score, verdictFor(score), explanation.slice(0, 1500), `heuristic+${ext.source}`, submissionId]
+    );
   } catch (err) {
     console.error(`[ai] deep check failed for submission ${submissionId}:`, err.message);
   }
