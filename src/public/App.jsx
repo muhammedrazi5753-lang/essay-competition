@@ -46,14 +46,14 @@ export default function App() {
         {loadError && <Alert kind="error">സൈറ്റ് ലോഡ് ചെയ്യാനായില്ല. പേജ് റിഫ്രഷ് ചെയ്യുക. ({loadError})</Alert>}
         {!cfg && !loadError && <Spinner label="ലോഡ് ചെയ്യുന്നു…" />}
         {cfg && (
-          <>
-            <RulesCard cfg={cfg} />
-            {result ? (
-              <Receipt result={result} cfg={cfg} />
-            ) : (
+          result ? (
+            <Receipt result={result} cfg={cfg} />
+          ) : (
+            <>
+              <RulesCard cfg={cfg} />
               <EntryForm cfg={cfg} onDone={setResult} />
-            )}
-          </>
+            </>
+          )
         )}
       </main>
       <footer className="border-t border-stone-300/60 px-4 py-6 text-center text-sm text-stone-500">
@@ -112,7 +112,7 @@ function RulesCard({ cfg }) {
       <div className="flex items-center justify-between gap-3 bg-gold-100 px-5 py-3">
         <h2 id="rules-h" className="font-serif text-xl font-bold text-brand-900 sm:text-2xl">
           മത്സരത്തിന്റെ നിയമാവലി
-          <span className="mt-0.5 block font-sans text-sm font-medium text-stone-600">Competition Rules &amp; Guidelines</span>
+          <span className="mt-0.5 block font-sans text-sm font-medium text-stone-600">Competition Rules & Guidelines</span>
         </h2>
       </div>
       <div className="space-y-5 p-5">
@@ -216,7 +216,9 @@ function EntryForm({ cfg, onDone }) {
       const r = await api('/api/public/submit', { method: 'POST', body: { ...form, essay } });
       clearDraft();
       onDone(r);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      requestAnimationFrame(() => {
+        document.getElementById('receipt')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     } catch (err) {
       setServerError(err.message);
       if (err.data?.errors) setErrors(err.data.errors);
@@ -369,7 +371,7 @@ function Receipt({ result, cfg }) {
       <Alert kind="success" className="no-print text-base">
         നിങ്ങളുടെ രചന വിജയകരമായി സമർപ്പിച്ചു. Your essay has been submitted.
       </Alert>
-      <div id="receipt" className="rounded-2xl border-2 border-brand-700 bg-white p-6 text-center shadow-md">
+      <div id="receipt" className="scroll-mt-6 rounded-2xl border-2 border-brand-700 bg-white p-6 text-center shadow-md">
         <p className="text-sm font-medium text-stone-500">{cfg.organizer}</p>
         <p className="font-serif text-lg font-bold text-brand-800">{cfg.titleMl}</p>
         <p className="mt-5 text-sm uppercase tracking-widest text-stone-500">നിങ്ങളുടെ എൻട്രി കോഡ് · Entry Code</p>
