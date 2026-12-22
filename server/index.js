@@ -9,6 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
 import judgeRoutes from './routes/judge.js';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
 app.disable('x-powered-by');
