@@ -46,6 +46,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // ---------- pages (each one is a separate bundle) ----------
 const dist = path.join(ROOT, 'dist');
+const publicDir = path.join(ROOT, 'public');
 const page = (...parts) => path.join(dist, ...parts, 'index.html');
 const privatePage = (name) => (req, res) => {
   res.set({ 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'no-store' });
@@ -63,6 +64,13 @@ app.get('/', (req, res) => {
 app.get(['/admin', '/admin/'], privatePage('admin'));
 app.get(['/judge', '/judge/'], privatePage('judge'));
 app.get('/favicon.svg', (req, res) => res.sendFile(path.join(dist, 'favicon.svg')));
+app.get('/logo.png', (req, res) => {
+  const distLogo = path.join(dist, 'logo.png');
+  const pubLogo = path.join(publicDir, 'logo.png');
+  if (fs.existsSync(distLogo)) return res.sendFile(distLogo);
+  if (fs.existsSync(pubLogo)) return res.sendFile(pubLogo);
+  return res.status(404).type('text/plain').send('Not found');
+});
 app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '7d', immutable: true, index: false }));
 
 app.use((req, res) => res.status(404).type('text/plain').send('Not found'));
