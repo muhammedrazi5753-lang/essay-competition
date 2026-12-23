@@ -67,6 +67,11 @@ function Header({ cfg }) {
   return (
     <header className="hero-pattern border-b-4 border-gold-500 text-white">
       <div className="mx-auto max-w-3xl px-4 py-9 text-center sm:py-12">
+        <img
+          src="/logo.png"
+          alt="SSF Da'wa Sector Markaz Malik Deenar Parappalli Logo"
+          className="mx-auto mb-4 h-20 w-20 rounded-full border-2 border-gold-400 bg-white/95 object-contain p-1.5 shadow-md sm:h-24 sm:w-24"
+        />
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold-400 sm:text-sm">
           {cfg?.organizer || "SSF Da'wa Sector Markaz Malik Deenar Parappalli"}
         </p>
