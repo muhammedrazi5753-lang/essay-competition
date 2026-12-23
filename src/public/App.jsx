@@ -65,39 +65,30 @@ export default function App() {
 
 function Header({ cfg }) {
   const organizer = (cfg?.organizer || '').trim();
-  const hasDefaultOrganizer =
+  const isDefaultOrganizer =
     !organizer || organizer === "SSF Da'wa Sector Markaz Malik Deenar Parappalli";
 
   return (
     <header className="hero-pattern border-b-4 border-gold-500 text-white">
-      <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-6 text-left sm:gap-5 sm:py-9">
-        <img
-          src="/logo.png"
-          alt="SSF Da'wa Sector Markaz Malik Deenar Parappalli Logo"
-          className="h-16 w-16 flex-none rounded-full border-2 border-gold-400 bg-white/95 object-contain p-1 shadow-md sm:h-24 sm:w-24 sm:p-1.5"
-        />
-        <div className="min-w-0 flex-1">
-          {hasDefaultOrganizer ? (
-            <p className="leading-tight text-gold-400">
-              <span className="block text-sm font-bold tracking-[0.12em] sm:text-xl sm:tracking-[0.16em]">
-                SSF Da'wa Sector
-              </span>
-              <span className="mt-0.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-gold-300/95 sm:text-xs sm:tracking-[0.18em]">
-                Markaz Malik Deenar Parappalli
-              </span>
-            </p>
-          ) : (
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-400 sm:text-sm">
-              {organizer}
-            </p>
-          )}
-          <h1 className="mt-2 font-serif text-2xl font-bold leading-snug sm:text-5xl sm:leading-tight">
-            {cfg?.titleMl || 'ഉപന്യാസ രചനാ മത്സരം'}
-          </h1>
-          <p className="mt-0.5 text-sm text-brand-100 sm:mt-1 sm:text-lg">
-            {cfg?.titleEn || 'Essay Writing Competition'}
+      <div className="mx-auto max-w-3xl px-4 py-9 text-center sm:py-12">
+        {isDefaultOrganizer ? (
+          <p className="leading-tight text-gold-400">
+            <span className="block text-base font-bold uppercase tracking-[0.18em] sm:text-2xl sm:tracking-[0.22em]">
+              SSF Da'wa Sector
+            </span>
+            <span className="mt-1 block text-[11px] font-medium uppercase tracking-[0.2em] text-gold-300/90 sm:text-xs sm:tracking-[0.24em]">
+              Markaz Malik Deenar Parappalli
+            </span>
           </p>
-        </div>
+        ) : (
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-gold-400 sm:text-sm">
+            {organizer}
+          </p>
+        )}
+        <h1 className="mt-3 font-serif text-3xl font-bold leading-snug sm:text-5xl sm:leading-tight">
+          {cfg?.titleMl || 'ഉപന്യാസ രചനാ മത്സരം'}
+        </h1>
+        <p className="mt-1 text-lg text-brand-100">{cfg?.titleEn || 'Essay Writing Competition'}</p>
       </div>
     </header>
   );
